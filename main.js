@@ -60,7 +60,6 @@ var GraphHubSettingTab = class extends import_obsidian.PluginSettingTab {
   display() {
     const { containerEl } = this;
     containerEl.empty();
-    new import_obsidian.Setting(containerEl).setName("Graph Hub Settings").setHeading();
     new import_obsidian.Setting(containerEl).setName("Hub note naming convention").setDesc("Choose how hub notes are named inside each folder").addDropdown(
       (dropdown) => dropdown.addOption("folder-name", "Folder Name (e.g. FolderName.md)").addOption("index", "index.md").addOption("readme", "README.md").addOption("custom", "Custom filename").setValue(this.plugin.settings.hubNamingStrategy).onChange(async (value) => {
         this.plugin.settings.hubNamingStrategy = value;
@@ -95,7 +94,7 @@ var GraphHubSettingTab = class extends import_obsidian.PluginSettingTab {
         await this.plugin.saveSettings();
       })
     );
-    new import_obsidian.Setting(containerEl).setName("Hierarchy Links Options").setHeading();
+    new import_obsidian.Setting(containerEl).setName("Hierarchy Links").setHeading();
     new import_obsidian.Setting(containerEl).setName("Link subfolders").setDesc("Include links from folder hub notes to subfolder hub notes").addToggle(
       (toggle) => toggle.setValue(this.plugin.settings.linkSubfolders).onChange(async (value) => {
         this.plugin.settings.linkSubfolders = value;
@@ -459,7 +458,6 @@ var GraphBuilder = class {
     return true;
   }
   async migrateOrphanedHubNotes(folder) {
-    const hubFileName = this.scanner.getHubFileNameForFolder(folder);
     const hubFilePath = this.scanner.getHubFilePathForFolder(folder);
     const folderName = folder.isRoot() ? this.vault.getName() : folder.name;
     for (const child of folder.children) {
@@ -571,7 +569,6 @@ function registerCommands(plugin, graphBuilder) {
     id: "refresh-folder-hierarchy",
     name: "Refresh folder hierarchy",
     callback: async () => {
-      console.log("Graph Hub: Executing Refresh folder hierarchy command");
       await graphBuilder.rebuildVault();
     }
   });
@@ -579,7 +576,6 @@ function registerCommands(plugin, graphBuilder) {
     id: "create-missing-hub-notes",
     name: "Create missing hub notes",
     callback: async () => {
-      console.log("Graph Hub: Executing Create missing hub notes command");
       await graphBuilder.createMissingHubNotes();
     }
   });
@@ -587,7 +583,6 @@ function registerCommands(plugin, graphBuilder) {
     id: "rebuild-entire-vault",
     name: "Rebuild all folder hubs",
     callback: async () => {
-      console.log("Graph Hub: Executing Rebuild entire vault command");
       await graphBuilder.rebuildVault();
     }
   });
@@ -595,7 +590,6 @@ function registerCommands(plugin, graphBuilder) {
     id: "convert-links-to-permanent",
     name: "Convert generated links to permanent wiki links",
     callback: async () => {
-      console.log("Graph Hub: Executing Convert links to permanent command");
       await graphBuilder.convertToRealLinks();
     }
   });
@@ -603,7 +597,6 @@ function registerCommands(plugin, graphBuilder) {
     id: "remove-generated-sections",
     name: "Remove generated sections from all notes",
     callback: async () => {
-      console.log("Graph Hub: Executing Remove generated sections command");
       await graphBuilder.removeAllGeneratedSections();
     }
   });
@@ -700,7 +693,7 @@ var GraphHubPlugin = class extends import_obsidian4.Plugin {
         if (!this.settings.autoGenerateOnEvents)
           return;
         if (file.parent) {
-          this.graphBuilder.updateFolder(file.parent);
+          void this.graphBuilder.updateFolder(file.parent);
         }
         this.debouncedRebuild();
       })

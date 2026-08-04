@@ -107,7 +107,7 @@ export default class GraphHubPlugin extends Plugin {
   }
 
   async loadSettings(): Promise<void> {
-    this.settings = Object.assign({}, DEFAULT_SETTINGS, await this.loadData());
+    this.settings = Object.assign({}, DEFAULT_SETTINGS, (await this.loadData()) as Partial<GraphHubSettings> | null);
     if (this.graphBuilder) {
       this.graphBuilder.updateSettings(this.settings);
     }
@@ -131,7 +131,7 @@ export default class GraphHubPlugin extends Plugin {
       this.app.vault.on("delete", (file: TAbstractFile) => {
         if (!this.settings.autoGenerateOnEvents) return;
         if (file.parent) {
-          this.graphBuilder.updateFolder(file.parent);
+          void this.graphBuilder.updateFolder(file.parent);
         }
         this.debouncedRebuild();
       })

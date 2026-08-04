@@ -6,7 +6,6 @@ export function registerCommands(plugin: Plugin, graphBuilder: GraphBuilder): vo
     id: "refresh-folder-hierarchy",
     name: "Refresh folder hierarchy",
     callback: async () => {
-      console.log("Graph Hub: Executing Refresh folder hierarchy command");
       await graphBuilder.rebuildVault();
     },
   });
@@ -15,7 +14,6 @@ export function registerCommands(plugin: Plugin, graphBuilder: GraphBuilder): vo
     id: "create-missing-hub-notes",
     name: "Create missing hub notes",
     callback: async () => {
-      console.log("Graph Hub: Executing Create missing hub notes command");
       await graphBuilder.createMissingHubNotes();
     },
   });
@@ -24,7 +22,6 @@ export function registerCommands(plugin: Plugin, graphBuilder: GraphBuilder): vo
     id: "rebuild-entire-vault",
     name: "Rebuild all folder hubs",
     callback: async () => {
-      console.log("Graph Hub: Executing Rebuild entire vault command");
       await graphBuilder.rebuildVault();
     },
   });
@@ -33,7 +30,6 @@ export function registerCommands(plugin: Plugin, graphBuilder: GraphBuilder): vo
     id: "convert-links-to-permanent",
     name: "Convert generated links to permanent wiki links",
     callback: async () => {
-      console.log("Graph Hub: Executing Convert links to permanent command");
       await graphBuilder.convertToRealLinks();
     },
   });
@@ -42,7 +38,6 @@ export function registerCommands(plugin: Plugin, graphBuilder: GraphBuilder): vo
     id: "remove-generated-sections",
     name: "Remove generated sections from all notes",
     callback: async () => {
-      console.log("Graph Hub: Executing Remove generated sections command");
       await graphBuilder.removeAllGeneratedSections();
     },
   });

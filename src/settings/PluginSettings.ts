@@ -56,8 +56,6 @@ export class GraphHubSettingTab extends PluginSettingTab {
     const { containerEl } = this;
     containerEl.empty();
 
-    new Setting(containerEl).setName("Graph Hub Settings").setHeading();
-
     new Setting(containerEl)
       .setName("Hub note naming convention")
       .setDesc("Choose how hub notes are named inside each folder")
@@ -129,7 +127,7 @@ export class GraphHubSettingTab extends PluginSettingTab {
           })
       );
 
-    new Setting(containerEl).setName("Hierarchy Links Options").setHeading();
+    new Setting(containerEl).setName("Hierarchy Links").setHeading();
 
     new Setting(containerEl)
       .setName("Link subfolders")

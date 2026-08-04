@@ -113,7 +113,6 @@ export class GraphBuilder {
   }
 
   private async migrateOrphanedHubNotes(folder: TFolder): Promise<void> {
-    const hubFileName = this.scanner.getHubFileNameForFolder(folder);
     const hubFilePath = this.scanner.getHubFilePathForFolder(folder);
     const folderName = folder.isRoot() ? this.vault.getName() : folder.name;
 
