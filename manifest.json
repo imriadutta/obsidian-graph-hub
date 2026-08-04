@@ -2,7 +2,7 @@
   "id": "graph-hub",
   "name": "Graph Hub",
   "version": "1.0.0",
-  "minAppVersion": "1.5.0",
+  "minAppVersion": "1.6.6",
   "description": "Automatically creates and maintains folder hub notes for the Graph View.",
   "author": "imriadutta",
   "authorUrl": "https://github.com/imriadutta",
