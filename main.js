@@ -288,6 +288,8 @@ var LinkResolver = class {
     const lines = [];
     lines.push(this.settings.startMarker);
     lines.push("");
+    lines.push("#graph-hub");
+    lines.push("");
     if (this.settings.linkSubfolders && folderInfo.subfolders.length > 0) {
       if (this.settings.foldersHeader) {
         lines.push(this.settings.foldersHeader);
@@ -567,6 +569,7 @@ function registerCommands(plugin, graphBuilder) {
     id: "refresh-folder-hierarchy",
     name: "Refresh folder hierarchy",
     callback: async () => {
+      console.log("Obsidian Graph Hub: Executing Refresh folder hierarchy command");
       await graphBuilder.rebuildVault();
     }
   });
@@ -574,6 +577,7 @@ function registerCommands(plugin, graphBuilder) {
     id: "create-missing-hub-notes",
     name: "Create missing hub notes",
     callback: async () => {
+      console.log("Obsidian Graph Hub: Executing Create missing hub notes command");
       await graphBuilder.createMissingHubNotes();
     }
   });
@@ -581,6 +585,7 @@ function registerCommands(plugin, graphBuilder) {
     id: "rebuild-entire-vault",
     name: "Rebuild entire vault graph hubs",
     callback: async () => {
+      console.log("Obsidian Graph Hub: Executing Rebuild entire vault command");
       await graphBuilder.rebuildVault();
     }
   });
@@ -588,6 +593,7 @@ function registerCommands(plugin, graphBuilder) {
     id: "convert-links-to-permanent",
     name: "Convert generated links to permanent wiki links",
     callback: async () => {
+      console.log("Obsidian Graph Hub: Executing Convert links to permanent command");
       await graphBuilder.convertToRealLinks();
     }
   });
@@ -595,6 +601,7 @@ function registerCommands(plugin, graphBuilder) {
     id: "remove-generated-sections",
     name: "Remove generated sections from all notes",
     callback: async () => {
+      console.log("Obsidian Graph Hub: Executing Remove generated sections command");
       await graphBuilder.removeAllGeneratedSections();
     }
   });
@@ -620,10 +627,50 @@ var GraphHubPlugin = class extends import_obsidian4.Plugin {
     registerCommands(this, this.graphBuilder);
     this.registerVaultEvents();
     this.app.workspace.onLayoutReady(async () => {
+      await this.configureGraphColorGroup();
       if (this.settings.autoGenerateOnLoad) {
         await this.graphBuilder.rebuildVault();
       }
     });
+  }
+  async configureGraphColorGroup() {
+    try {
+      const graphConfigPath = ".obsidian/graph.json";
+      const adapter = this.app.vault.adapter;
+      if (await adapter.exists(graphConfigPath)) {
+        const content = await adapter.read(graphConfigPath);
+        const config = JSON.parse(content);
+        let colorGroups = config.colorGroups || [];
+        const exists = colorGroups.some((g) => g.query === "tag:#graph-hub");
+        if (!exists) {
+          colorGroups.push({
+            query: "tag:#graph-hub",
+            color: {
+              a: 1,
+              rgb: 58879
+            }
+          });
+          config.colorGroups = colorGroups;
+          await adapter.write(graphConfigPath, JSON.stringify(config, null, 2));
+          const graphPlugin = this.app.internalPlugins?.plugins?.graph;
+          if (graphPlugin && graphPlugin.enabled && graphPlugin.instance) {
+            const instance = graphPlugin.instance;
+            if (instance.settings) {
+              instance.settings.colorGroups = colorGroups;
+            }
+            const activeLeaves = this.app.workspace.getLeavesOfType("graph");
+            for (const leaf of activeLeaves) {
+              const view = leaf.view;
+              if (view && typeof view.updateGraph === "function") {
+                view.updateGraph();
+              }
+            }
+          }
+        }
+      }
+    } catch (err) {
+      console.error("Obsidian Graph Hub: Failed to configure graph.json color groups on disk", err);
+    }
   }
   onunload() {
   }

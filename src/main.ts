@@ -32,10 +32,56 @@ export default class GraphHubPlugin extends Plugin {
     this.registerVaultEvents();
 
     this.app.workspace.onLayoutReady(async () => {
+      await this.configureGraphColorGroup();
       if (this.settings.autoGenerateOnLoad) {
         await this.graphBuilder.rebuildVault();
       }
     });
+  }
+
+  private async configureGraphColorGroup(): Promise<void> {
+    try {
+      const graphConfigPath = ".obsidian/graph.json";
+      const adapter = this.app.vault.adapter;
+      
+      if (await adapter.exists(graphConfigPath)) {
+        const content = await adapter.read(graphConfigPath);
+        const config = JSON.parse(content);
+        
+        let colorGroups = config.colorGroups || [];
+        const exists = colorGroups.some((g: any) => g.query === "tag:#graph-hub");
+        if (!exists) {
+          // Add color group (Teal: #00E5FF -> rgb: 58879)
+          colorGroups.push({
+            query: "tag:#graph-hub",
+            color: {
+              a: 1,
+              rgb: 58879
+            }
+          });
+          config.colorGroups = colorGroups;
+          await adapter.write(graphConfigPath, JSON.stringify(config, null, 2));
+
+          // Update in-memory settings of the active graph instance so it applies instantly
+          const graphPlugin = (this.app as any).internalPlugins?.plugins?.graph;
+          if (graphPlugin && graphPlugin.enabled && graphPlugin.instance) {
+            const instance = graphPlugin.instance;
+            if (instance.settings) {
+              instance.settings.colorGroups = colorGroups;
+            }
+            const activeLeaves = this.app.workspace.getLeavesOfType("graph");
+            for (const leaf of activeLeaves) {
+              const view = leaf.view as any;
+              if (view && typeof view.updateGraph === "function") {
+                view.updateGraph();
+              }
+            }
+          }
+        }
+      }
+    } catch (err) {
+      console.error("Obsidian Graph Hub: Failed to configure graph.json color groups on disk", err);
+    }
   }
 
   onunload(): void {

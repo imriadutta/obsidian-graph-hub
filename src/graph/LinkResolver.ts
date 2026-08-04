@@ -20,6 +20,8 @@ export class LinkResolver {
 
     lines.push(this.settings.startMarker);
     lines.push("");
+    lines.push("#graph-hub");
+    lines.push("");
 
     if (this.settings.linkSubfolders && folderInfo.subfolders.length > 0) {
       if (this.settings.foldersHeader) {
