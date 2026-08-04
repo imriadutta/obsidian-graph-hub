@@ -56,7 +56,7 @@ export class GraphHubSettingTab extends PluginSettingTab {
     const { containerEl } = this;
     containerEl.empty();
 
-    containerEl.createEl("h2", { text: "Obsidian Graph Hub Settings" });
+    containerEl.createEl("h2", { text: "Graph Hub Settings" });
 
     new Setting(containerEl)
       .setName("Hub note naming convention")

@@ -80,7 +80,7 @@ export default class GraphHubPlugin extends Plugin {
         }
       }
     } catch (err) {
-      console.error("Obsidian Graph Hub: Failed to configure graph.json color groups on disk", err);
+      console.error("Graph Hub: Failed to configure graph.json color groups on disk", err);
     }
   }
 

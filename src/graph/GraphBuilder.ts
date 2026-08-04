@@ -29,7 +29,7 @@ export class GraphBuilder {
       await this.processFolderHub(folderInfo);
     }
 
-    new Notice("Obsidian Graph Hub: Vault hierarchy rebuild complete.");
+    new Notice("Graph Hub: Vault hierarchy rebuild complete.");
   }
 
   public async createMissingHubNotes(): Promise<void> {
@@ -44,7 +44,7 @@ export class GraphBuilder {
       }
     }
 
-    new Notice(`Obsidian Graph Hub: Created ${createdCount} missing hub note(s).`);
+    new Notice(`Graph Hub: Created ${createdCount} missing hub note(s).`);
   }
 
   public async updateFolder(folder: TFolder): Promise<void> {
@@ -226,7 +226,7 @@ export class GraphBuilder {
       }
     }
 
-    new Notice(`Obsidian Graph Hub: Converted generated links in ${count} note(s) to permanent links.`);
+    new Notice(`Graph Hub: Converted generated links in ${count} note(s) to permanent links.`);
   }
 
   public async removeAllGeneratedSections(): Promise<void> {
@@ -242,6 +242,6 @@ export class GraphBuilder {
       }
     }
 
-    new Notice(`Obsidian Graph Hub: Removed generated sections from ${count} note(s).`);
+    new Notice(`Graph Hub: Removed generated sections from ${count} note(s).`);
   }
 }

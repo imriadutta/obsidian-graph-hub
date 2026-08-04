@@ -60,7 +60,7 @@ var GraphHubSettingTab = class extends import_obsidian.PluginSettingTab {
   display() {
     const { containerEl } = this;
     containerEl.empty();
-    containerEl.createEl("h2", { text: "Obsidian Graph Hub Settings" });
+    containerEl.createEl("h2", { text: "Graph Hub Settings" });
     new import_obsidian.Setting(containerEl).setName("Hub note naming convention").setDesc("Choose how hub notes are named inside each folder").addDropdown(
       (dropdown) => dropdown.addOption("folder-name", "Folder Name (e.g. FolderName.md)").addOption("index", "index.md").addOption("readme", "README.md").addOption("custom", "Custom filename").setValue(this.plugin.settings.hubNamingStrategy).onChange(async (value) => {
         this.plugin.settings.hubNamingStrategy = value;
@@ -388,7 +388,7 @@ var GraphBuilder = class {
     for (const folderInfo of allFolders) {
       await this.processFolderHub(folderInfo);
     }
-    new import_obsidian3.Notice("Obsidian Graph Hub: Vault hierarchy rebuild complete.");
+    new import_obsidian3.Notice("Graph Hub: Vault hierarchy rebuild complete.");
   }
   async createMissingHubNotes() {
     const allFolders = this.scanner.scanAllFolders();
@@ -400,7 +400,7 @@ var GraphBuilder = class {
         createdCount++;
       }
     }
-    new import_obsidian3.Notice(`Obsidian Graph Hub: Created ${createdCount} missing hub note(s).`);
+    new import_obsidian3.Notice(`Graph Hub: Created ${createdCount} missing hub note(s).`);
   }
   async updateFolder(folder) {
     await this.migrateOrphanedHubNotes(folder);
@@ -546,7 +546,7 @@ var GraphBuilder = class {
         count++;
       }
     }
-    new import_obsidian3.Notice(`Obsidian Graph Hub: Converted generated links in ${count} note(s) to permanent links.`);
+    new import_obsidian3.Notice(`Graph Hub: Converted generated links in ${count} note(s) to permanent links.`);
   }
   async removeAllGeneratedSections() {
     const markdownFiles = this.vault.getMarkdownFiles();
@@ -559,7 +559,7 @@ var GraphBuilder = class {
         count++;
       }
     }
-    new import_obsidian3.Notice(`Obsidian Graph Hub: Removed generated sections from ${count} note(s).`);
+    new import_obsidian3.Notice(`Graph Hub: Removed generated sections from ${count} note(s).`);
   }
 };
 
@@ -569,7 +569,7 @@ function registerCommands(plugin, graphBuilder) {
     id: "refresh-folder-hierarchy",
     name: "Refresh folder hierarchy",
     callback: async () => {
-      console.log("Obsidian Graph Hub: Executing Refresh folder hierarchy command");
+      console.log("Graph Hub: Executing Refresh folder hierarchy command");
       await graphBuilder.rebuildVault();
     }
   });
@@ -577,7 +577,7 @@ function registerCommands(plugin, graphBuilder) {
     id: "create-missing-hub-notes",
     name: "Create missing hub notes",
     callback: async () => {
-      console.log("Obsidian Graph Hub: Executing Create missing hub notes command");
+      console.log("Graph Hub: Executing Create missing hub notes command");
       await graphBuilder.createMissingHubNotes();
     }
   });
@@ -585,7 +585,7 @@ function registerCommands(plugin, graphBuilder) {
     id: "rebuild-entire-vault",
     name: "Rebuild entire vault graph hubs",
     callback: async () => {
-      console.log("Obsidian Graph Hub: Executing Rebuild entire vault command");
+      console.log("Graph Hub: Executing Rebuild entire vault command");
       await graphBuilder.rebuildVault();
     }
   });
@@ -593,7 +593,7 @@ function registerCommands(plugin, graphBuilder) {
     id: "convert-links-to-permanent",
     name: "Convert generated links to permanent wiki links",
     callback: async () => {
-      console.log("Obsidian Graph Hub: Executing Convert links to permanent command");
+      console.log("Graph Hub: Executing Convert links to permanent command");
       await graphBuilder.convertToRealLinks();
     }
   });
@@ -601,7 +601,7 @@ function registerCommands(plugin, graphBuilder) {
     id: "remove-generated-sections",
     name: "Remove generated sections from all notes",
     callback: async () => {
-      console.log("Obsidian Graph Hub: Executing Remove generated sections command");
+      console.log("Graph Hub: Executing Remove generated sections command");
       await graphBuilder.removeAllGeneratedSections();
     }
   });
@@ -669,7 +669,7 @@ var GraphHubPlugin = class extends import_obsidian4.Plugin {
         }
       }
     } catch (err) {
-      console.error("Obsidian Graph Hub: Failed to configure graph.json color groups on disk", err);
+      console.error("Graph Hub: Failed to configure graph.json color groups on disk", err);
     }
   }
   onunload() {
