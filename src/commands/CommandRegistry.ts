@@ -22,7 +22,7 @@ export function registerCommands(plugin: Plugin, graphBuilder: GraphBuilder): vo
 
   plugin.addCommand({
     id: "rebuild-entire-vault",
-    name: "Rebuild entire vault graph hubs",
+    name: "Rebuild all folder hubs",
     callback: async () => {
       console.log("Graph Hub: Executing Rebuild entire vault command");
       await graphBuilder.rebuildVault();

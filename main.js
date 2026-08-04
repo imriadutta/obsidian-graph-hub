@@ -60,7 +60,7 @@ var GraphHubSettingTab = class extends import_obsidian.PluginSettingTab {
   display() {
     const { containerEl } = this;
     containerEl.empty();
-    containerEl.createEl("h2", { text: "Graph Hub Settings" });
+    new import_obsidian.Setting(containerEl).setName("Graph Hub Settings").setHeading();
     new import_obsidian.Setting(containerEl).setName("Hub note naming convention").setDesc("Choose how hub notes are named inside each folder").addDropdown(
       (dropdown) => dropdown.addOption("folder-name", "Folder Name (e.g. FolderName.md)").addOption("index", "index.md").addOption("readme", "README.md").addOption("custom", "Custom filename").setValue(this.plugin.settings.hubNamingStrategy).onChange(async (value) => {
         this.plugin.settings.hubNamingStrategy = value;
@@ -82,7 +82,7 @@ var GraphHubSettingTab = class extends import_obsidian.PluginSettingTab {
         await this.plugin.saveSettings();
       })
     );
-    containerEl.createEl("h3", { text: "Automation & Behavior" });
+    new import_obsidian.Setting(containerEl).setName("Automation & Behavior").setHeading();
     new import_obsidian.Setting(containerEl).setName("Auto-generate on vault events").setDesc("Automatically update hub notes when files are created, renamed, or deleted").addToggle(
       (toggle) => toggle.setValue(this.plugin.settings.autoGenerateOnEvents).onChange(async (value) => {
         this.plugin.settings.autoGenerateOnEvents = value;
@@ -95,7 +95,7 @@ var GraphHubSettingTab = class extends import_obsidian.PluginSettingTab {
         await this.plugin.saveSettings();
       })
     );
-    containerEl.createEl("h3", { text: "Hierarchy Links Options" });
+    new import_obsidian.Setting(containerEl).setName("Hierarchy Links Options").setHeading();
     new import_obsidian.Setting(containerEl).setName("Link subfolders").setDesc("Include links from folder hub notes to subfolder hub notes").addToggle(
       (toggle) => toggle.setValue(this.plugin.settings.linkSubfolders).onChange(async (value) => {
         this.plugin.settings.linkSubfolders = value;
@@ -114,7 +114,7 @@ var GraphHubSettingTab = class extends import_obsidian.PluginSettingTab {
         await this.plugin.saveSettings();
       })
     );
-    containerEl.createEl("h3", { text: "Section Headers" });
+    new import_obsidian.Setting(containerEl).setName("Section Headers").setHeading();
     new import_obsidian.Setting(containerEl).setName("Parent folder section header").setDesc("Heading used in child notes for parent folder backlink").addText(
       (text) => text.setValue(this.plugin.settings.parentLinkHeader).onChange(async (value) => {
         this.plugin.settings.parentLinkHeader = value.trim();
@@ -133,7 +133,7 @@ var GraphHubSettingTab = class extends import_obsidian.PluginSettingTab {
         await this.plugin.saveSettings();
       })
     );
-    containerEl.createEl("h3", { text: "Exclusions" });
+    new import_obsidian.Setting(containerEl).setName("Exclusions").setHeading();
     new import_obsidian.Setting(containerEl).setName("Ignore hidden folders").setDesc("Ignore folders starting with '.' (dot)").addToggle(
       (toggle) => toggle.setValue(this.plugin.settings.ignoreHiddenFolders).onChange(async (value) => {
         this.plugin.settings.ignoreHiddenFolders = value;
@@ -368,14 +368,16 @@ var LinkResolver = class {
 
 // src/graph/GraphBuilder.ts
 var GraphBuilder = class {
+  app;
   vault;
   settings;
   scanner;
   resolver;
-  constructor(vault, settings) {
-    this.vault = vault;
+  constructor(app, settings) {
+    this.app = app;
+    this.vault = app.vault;
     this.settings = settings;
-    this.scanner = new FolderScanner(vault, settings);
+    this.scanner = new FolderScanner(this.vault, settings);
     this.resolver = new LinkResolver(settings);
   }
   updateSettings(settings) {
@@ -477,7 +479,7 @@ var GraphBuilder = class {
             const cleaned = this.resolver.removeGeneratedSection(content).trim();
             const lines = cleaned.split("\n").filter((l) => l.trim().length > 0);
             if (lines.length === 0 || lines.length === 1 && lines[0].startsWith("# ")) {
-              await this.vault.delete(child);
+              await this.app.fileManager.trashFile(child);
             }
           }
         }
@@ -583,7 +585,7 @@ function registerCommands(plugin, graphBuilder) {
   });
   plugin.addCommand({
     id: "rebuild-entire-vault",
-    name: "Rebuild entire vault graph hubs",
+    name: "Rebuild all folder hubs",
     callback: async () => {
       console.log("Graph Hub: Executing Rebuild entire vault command");
       await graphBuilder.rebuildVault();
@@ -622,7 +624,7 @@ var GraphHubPlugin = class extends import_obsidian4.Plugin {
   );
   async onload() {
     await this.loadSettings();
-    this.graphBuilder = new GraphBuilder(this.app.vault, this.settings);
+    this.graphBuilder = new GraphBuilder(this.app, this.settings);
     this.addSettingTab(new GraphHubSettingTab(this.app, this));
     registerCommands(this, this.graphBuilder);
     this.registerVaultEvents();
@@ -635,7 +637,7 @@ var GraphHubPlugin = class extends import_obsidian4.Plugin {
   }
   async configureGraphColorGroup() {
     try {
-      const graphConfigPath = ".obsidian/graph.json";
+      const graphConfigPath = `${this.app.vault.configDir}/graph.json`;
       const adapter = this.app.vault.adapter;
       if (await adapter.exists(graphConfigPath)) {
         const content = await adapter.read(graphConfigPath);
@@ -652,7 +654,8 @@ var GraphHubPlugin = class extends import_obsidian4.Plugin {
           });
           config.colorGroups = colorGroups;
           await adapter.write(graphConfigPath, JSON.stringify(config, null, 2));
-          const graphPlugin = this.app.internalPlugins?.plugins?.graph;
+          const appWithInternal = this.app;
+          const graphPlugin = appWithInternal.internalPlugins?.plugins?.graph;
           if (graphPlugin && graphPlugin.enabled && graphPlugin.instance) {
             const instance = graphPlugin.instance;
             if (instance.settings) {

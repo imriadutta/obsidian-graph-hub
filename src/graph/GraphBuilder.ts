@@ -1,18 +1,20 @@
-import { Vault, TFile, TFolder, Notice } from "obsidian";
+import { App, Vault, TFile, TFolder, Notice } from "obsidian";
 import { GraphHubSettings } from "../settings/PluginSettings";
 import { FolderScanner, FolderNodeInfo } from "./FolderScanner";
 import { LinkResolver } from "./LinkResolver";
 
 export class GraphBuilder {
+  private app: App;
   private vault: Vault;
   private settings: GraphHubSettings;
   private scanner: FolderScanner;
   private resolver: LinkResolver;
 
-  constructor(vault: Vault, settings: GraphHubSettings) {
-    this.vault = vault;
+  constructor(app: App, settings: GraphHubSettings) {
+    this.app = app;
+    this.vault = app.vault;
     this.settings = settings;
-    this.scanner = new FolderScanner(vault, settings);
+    this.scanner = new FolderScanner(this.vault, settings);
     this.resolver = new LinkResolver(settings);
   }
 
@@ -133,7 +135,7 @@ export class GraphBuilder {
             const cleaned = this.resolver.removeGeneratedSection(content).trim();
             const lines = cleaned.split("\n").filter((l) => l.trim().length > 0);
             if (lines.length === 0 || (lines.length === 1 && lines[0].startsWith("# "))) {
-              await this.vault.delete(child);
+              await this.app.fileManager.trashFile(child);
             }
           }
         }

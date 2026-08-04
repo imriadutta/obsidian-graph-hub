@@ -3,7 +3,7 @@
   "name": "Graph Hub",
   "version": "1.0.0",
   "minAppVersion": "0.15.0",
-  "description": "Automatically creates and maintains folder hub notes for Obsidian Graph View",
+  "description": "Automatically creates and maintains folder hub notes for the Graph View.",
   "author": "imriadutta",
   "authorUrl": "https://github.com/imriadutta",
   "fundingUrl": "https://www.buymeacoffee.com/imriadutta",

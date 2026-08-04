@@ -24,7 +24,7 @@ export default class GraphHubPlugin extends Plugin {
   async onload(): Promise<void> {
     await this.loadSettings();
 
-    this.graphBuilder = new GraphBuilder(this.app.vault, this.settings);
+    this.graphBuilder = new GraphBuilder(this.app, this.settings);
 
     this.addSettingTab(new GraphHubSettingTab(this.app, this));
     registerCommands(this, this.graphBuilder);
@@ -41,15 +41,17 @@ export default class GraphHubPlugin extends Plugin {
 
   private async configureGraphColorGroup(): Promise<void> {
     try {
-      const graphConfigPath = ".obsidian/graph.json";
+      const graphConfigPath = `${this.app.vault.configDir}/graph.json`;
       const adapter = this.app.vault.adapter;
       
       if (await adapter.exists(graphConfigPath)) {
         const content = await adapter.read(graphConfigPath);
-        const config = JSON.parse(content);
+        const config = JSON.parse(content) as {
+          colorGroups?: Array<{ query: string; color: { a: number; rgb: number } }>;
+        };
         
         let colorGroups = config.colorGroups || [];
-        const exists = colorGroups.some((g: any) => g.query === "tag:#graph-hub");
+        const exists = colorGroups.some((g: { query: string }) => g.query === "tag:#graph-hub");
         if (!exists) {
           // Add color group (Teal: #00E5FF -> rgb: 58879)
           colorGroups.push({
@@ -63,7 +65,23 @@ export default class GraphHubPlugin extends Plugin {
           await adapter.write(graphConfigPath, JSON.stringify(config, null, 2));
 
           // Update in-memory settings of the active graph instance so it applies instantly
-          const graphPlugin = (this.app as any).internalPlugins?.plugins?.graph;
+          interface InternalGraphPlugin {
+            enabled: boolean;
+            instance?: {
+              settings?: {
+                colorGroups?: Array<{ query: string; color: { a: number; rgb: number } }>;
+              };
+            };
+          }
+          interface ObsidianApp {
+            internalPlugins?: {
+              plugins?: {
+                graph?: InternalGraphPlugin;
+              };
+            };
+          }
+          const appWithInternal = this.app as unknown as ObsidianApp;
+          const graphPlugin = appWithInternal.internalPlugins?.plugins?.graph;
           if (graphPlugin && graphPlugin.enabled && graphPlugin.instance) {
             const instance = graphPlugin.instance;
             if (instance.settings) {
@@ -71,7 +89,7 @@ export default class GraphHubPlugin extends Plugin {
             }
             const activeLeaves = this.app.workspace.getLeavesOfType("graph");
             for (const leaf of activeLeaves) {
-              const view = leaf.view as any;
+              const view = leaf.view as unknown as { updateGraph?: () => void };
               if (view && typeof view.updateGraph === "function") {
                 view.updateGraph();
               }

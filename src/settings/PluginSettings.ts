@@ -56,7 +56,7 @@ export class GraphHubSettingTab extends PluginSettingTab {
     const { containerEl } = this;
     containerEl.empty();
 
-    containerEl.createEl("h2", { text: "Graph Hub Settings" });
+    new Setting(containerEl).setName("Graph Hub Settings").setHeading();
 
     new Setting(containerEl)
       .setName("Hub note naming convention")
@@ -103,7 +103,7 @@ export class GraphHubSettingTab extends PluginSettingTab {
       );
 
 
-    containerEl.createEl("h3", { text: "Automation & Behavior" });
+    new Setting(containerEl).setName("Automation & Behavior").setHeading();
 
     new Setting(containerEl)
       .setName("Auto-generate on vault events")
@@ -129,7 +129,7 @@ export class GraphHubSettingTab extends PluginSettingTab {
           })
       );
 
-    containerEl.createEl("h3", { text: "Hierarchy Links Options" });
+    new Setting(containerEl).setName("Hierarchy Links Options").setHeading();
 
     new Setting(containerEl)
       .setName("Link subfolders")
@@ -167,7 +167,7 @@ export class GraphHubSettingTab extends PluginSettingTab {
           })
       );
 
-    containerEl.createEl("h3", { text: "Section Headers" });
+    new Setting(containerEl).setName("Section Headers").setHeading();
 
     new Setting(containerEl)
       .setName("Parent folder section header")
@@ -205,7 +205,7 @@ export class GraphHubSettingTab extends PluginSettingTab {
           })
       );
 
-    containerEl.createEl("h3", { text: "Exclusions" });
+    new Setting(containerEl).setName("Exclusions").setHeading();
 
     new Setting(containerEl)
       .setName("Ignore hidden folders")
