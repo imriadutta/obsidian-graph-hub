@@ -14,7 +14,7 @@
     "folders",
     "hub-notes"
   ],
-  "author": "",
+  "author": "imriadutta",
   "license": "MIT",
   "devDependencies": {
     "@types/node": "^20.0.0",
